@@ -5,7 +5,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { Product } from '../types';
 
 export default function ProductFormScreen() {
-  const { addProduct, updateProduct } = useContext(ShopContext);
+  const { addProduct, updateProduct, deleteProduct } = useContext(ShopContext);
   const navigation = useNavigation();
   const route = useRoute<any>();
   const productToEdit = route.params?.product as Product | undefined;
@@ -21,6 +21,26 @@ export default function ProductFormScreen() {
       setStock(productToEdit.stock?.toString() || '0');
     }
   }, [productToEdit]);
+
+  const handleDelete = () => {
+    if (!productToEdit) return;
+
+    Alert.alert(
+      "Hapus Produk",
+      "Apakah Anda yakin ingin menghapus produk ini?",
+      [
+        { text: "Batal", style: "cancel" },
+        {
+          text: "Hapus",
+          style: "destructive",
+          onPress: () => {
+            deleteProduct(productToEdit.id);
+            navigation.goBack();
+          }
+        }
+      ]
+    );
+  };
 
   const handleSave = () => {
     if (!name || !price) {
@@ -85,6 +105,12 @@ export default function ProductFormScreen() {
       <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
         <Text style={styles.saveButtonText}>Simpan</Text>
       </TouchableOpacity>
+
+      {productToEdit && (
+        <TouchableOpacity style={[styles.saveButton, styles.deleteButton]} onPress={handleDelete}>
+          <Text style={styles.saveButtonText}>Hapus Produk</Text>
+        </TouchableOpacity>
+      )}
     </View>
   );
 }
@@ -118,5 +144,9 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: 18,
     fontWeight: 'bold',
+  },
+  deleteButton: {
+    backgroundColor: '#FF3B30',
+    marginTop: 15,
   },
 });
